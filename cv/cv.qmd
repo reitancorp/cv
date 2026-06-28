@@ -1,0 +1,324 @@
+---
+title: "Christian Reitan — CV"
+format:
+  typst:
+    keep-typ: false
+    font-paths:
+      - fonts
+    template-partials:
+      - typst-show.typ
+engine: knitr
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup, include=FALSE, dev="pdf", fig.keep="none"}
+## Publications are pulled fresh from Google Scholar on every render.
+## Primary source: the {scholar} package. If Google blocks it, we fall back
+## to a direct rvest scrape of the same profile so the render never breaks.
+library(stringr)
+
+scholar_id <- "S3TOd7gAAAAJ"
+
+clean_journal <- function(v) {
+  v <- trimws(v); if (is.na(v) || v == "") return("")
+  m_comma <- regexpr(", ", v, fixed = TRUE)
+  m_digit <- regexpr(" [0-9]", v)
+  cuts <- c(m_comma, m_digit); cuts <- cuts[cuts > 0]
+  if (length(cuts)) v <- substr(v, 1, min(cuts) - 1)
+  v <- sub(",\\s*$", "", trimws(v))
+  if (!grepl("[a-z]", v)) v <- str_to_title(v)   # tidy ALL-CAPS sources
+  trimws(v)
+}
+
+scrape_pubs <- function(id) {
+  url <- sprintf("https://scholar.google.com/citations?user=%s&hl=en&cstart=0&pagesize=100", id)
+  res <- httr::GET(url, httr::user_agent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"))
+  pg  <- xml2::read_html(httr::content(res, "text"))
+  rows <- rvest::html_elements(pg, "tr.gsc_a_tr")
+  do.call(rbind, lapply(rows, function(r) {
+    grays <- rvest::html_text2(rvest::html_elements(r, ".gs_gray"))
+    data.frame(
+      title   = rvest::html_text2(rvest::html_element(r, ".gsc_a_at")),
+      authors = if (length(grays) >= 1) grays[1] else "",
+      journal = if (length(grays) >= 2) grays[2] else "",
+      year    = rvest::html_text2(rvest::html_element(r, ".gsc_a_h")),
+      meta    = if (length(grays) >= 2) grays[2] else "",
+      stringsAsFactors = FALSE)
+  }))
+}
+
+get_pubs <- function(id) {
+  p <- tryCatch(scholar::get_publications(id, flush = TRUE), error = function(e) NULL)
+  if (!is.null(p) && nrow(p) > 0) {
+    data.frame(title = as.character(p$title), authors = as.character(p$author),
+               journal = as.character(p$journal), year = as.character(p$year),
+               meta = as.character(p$number), stringsAsFactors = FALSE)
+  } else {
+    scrape_pubs(id)
+  }
+}
+
+pubs <- get_pubs(scholar_id)
+pubs$authors[is.na(pubs$authors)] <- ""
+pubs$journal[is.na(pubs$journal)] <- ""
+pubs$meta[is.na(pubs$meta)]       <- ""
+pubs <- pubs[!is.na(pubs$title) & trimws(pubs$title) != "", ]   # drop empty/NA rows
+pubs <- pubs[!is.na(pubs$year)  & trimws(pubs$year)  != "", ]   # drop entries with no year
+
+## Raw venue string (journal + volume/issue) used to spot congress supplements,
+## captured before the journal name is tidied just below.
+venue_all <- paste(pubs$journal, pubs$meta)
+pubs$journal <- vapply(pubs$journal, clean_journal, character(1))
+pubs$journal[grepl("^Cardiac Resynchronization Therapy-Risk Stratification", pubs$title)] <-
+  "Lunds universitet, avhandling"                       # the doctoral thesis (set after cleaning)
+
+## Strip leading ESC abstract numbers from titles ("P5683 ", "3291 ").
+pubs$title <- sub("^P?[0-9]{3,}\\s+", "", pubs$title)
+pubs$title <- sub("Indpendent", "Independent", pubs$title)   # fix a typo in the Scholar-indexed title
+
+## ── Sort conference abstracts / posters out of the main publication list ──
+## An entry counts as a congress abstract if it was published in a congress
+## supplement (the robust signal: EHJ "Supplement", Circulation "Suppl"), plus a
+## known abstract that Scholar lists without a supplement tag. Errata / duplicate
+## reprints ("(vol …)") are dropped; the published letter-reply stays an article.
+is_erratum  <- grepl("\\(vol [0-9]+", pubs$title)
+is_letter   <- grepl("^Response by Reitan et al to Letter", pubs$title)
+is_supp     <- grepl("suppl", venue_all, ignore.case = TRUE)
+is_known    <- grepl("Incremental hazard associated with the degree of advanced", pubs$title)
+is_abstract <- (is_supp | is_known) & !is_erratum & !is_letter
+
+keep <- !is_erratum                                     # drop duplicate erratum reprints
+pubs <- pubs[keep, ]; venue_all <- venue_all[keep]; is_abstract <- is_abstract[keep]
+
+## Infer the congress each abstract was presented at, from its supplement source.
+infer_congress <- function(journal, vall, year) {
+  if (grepl("circulation", journal, ignore.case = TRUE) && grepl("suppl", vall, ignore.case = TRUE))
+    return(paste("AHA Scientific Sessions", year))
+  if (grepl("european heart journal", journal, ignore.case = TRUE))
+    return(paste("ESC Congress", year))
+  if (grepl("suppl", vall, ignore.case = TRUE)) return(paste("Kongress", year))
+  ""
+}
+pubs$congress <- mapply(infer_congress, pubs$journal, venue_all, pubs$year, USE.NAMES = FALSE)
+
+articles  <- pubs[!is_abstract, ]
+abstracts <- pubs[is_abstract, ]
+abstracts <- abstracts[!duplicated(tolower(gsub("[^a-z0-9]", "", abstracts$title))), ]  # merge P-prefixed/bare dups
+
+articles  <- articles[order(-as.numeric(articles$year)), ]
+abstracts <- abstracts[order(-as.numeric(abstracts$year)), ]
+
+## emit the two lists as Typst data files imported by the layout below
+esc <- function(s) { s <- gsub("\\\\", "\\\\\\\\", s); gsub('"', '\\\\"', s) }
+fix_authors <- function(a) sub(",\\s*\\.\\.\\.$", " et al", a)   # truncated lists -> "et al"
+writeLines(paste0(
+  "// generated from Google Scholar on render — do not edit by hand\n#let articles = (\n",
+  paste(sprintf('  ("%s", "%s", "%s", "%s"),', esc(articles$year), esc(fix_authors(articles$authors)),
+                esc(articles$title), esc(articles$journal)), collapse = "\n"), "\n)\n"),
+  "_pubs-articles.typ")
+writeLines(paste0(
+  "// generated from Google Scholar on render — do not edit by hand\n#let posters = (\n",
+  paste(sprintf('  ("%s", "%s", "%s"),', esc(fix_authors(abstracts$authors)),
+                esc(abstracts$title), esc(abstracts$congress)), collapse = "\n"), "\n)\n"),
+  "_pubs-posters.typ")
+```
+
+````{=typst}
+// Minimalist single-column layout. Gill Sans headings, Palatino body.
+
+#set document(title: "Christian Reitan — CV", author: "Christian Reitan")
+
+#let ink     = luma(13%)
+#let muted   = luma(42%)
+#let faint   = luma(32%)
+#let rulecol = luma(72%)
+#let head    = "Gill Sans"
+#let body    = "Palatino"
+
+#set page(
+  paper: "a4",
+  margin: (x: 2.2cm, top: 1.7cm, bottom: 1.6cm),
+  footer: context [
+    #set text(font: body, size: 7.5pt, fill: muted)
+    #line(length: 100%, stroke: 0.3pt + rulecol)
+    #v(0.2em)
+    #grid(
+      columns: (1fr, 1fr, 1fr),
+      align(left)[Christian Reitan],
+      align(center)[Curriculum Vitæ],
+      align(right)[#counter(page).display("1 / 1", both: true)],
+    )
+  ],
+)
+
+#set text(font: body, size: 9.6pt, fill: ink, lang: "sv")
+#set par(justify: false, leading: 0.6em)
+
+// — FontAwesome contact icons —————————————————————————————————————————
+#let ic(code) = box(baseline: 12%, text(font: "FontAwesome", size: 8.5pt, fill: muted)[#code])
+#let i-loc   = ic("\u{f041}")
+#let i-phone = ic("\u{f095}")
+#let i-mail  = ic("\u{f0e0}")
+#let i-gh    = ic("\u{f09b}")
+#let dotsep  = [#h(0.55em) #text(fill: rulecol)[|] #h(0.55em)]
+
+// — building blocks ———————————————————————————————————————————————————
+#let section(title) = {
+  v(1.05em, weak: true)
+  block(below: 0.35em, text(font: head, size: 11pt, weight: "regular", tracking: 0.16em, fill: ink)[#upper(title)])
+  line(length: 100%, stroke: 0.5pt + luma(55%))
+  v(0.5em)
+}
+
+#let subsection(title) = block(
+  above: 1.0em, below: 0.5em,
+  text(font: head, size: 9pt, weight: "regular", tracking: 0.08em, fill: muted)[#upper(title)],
+)
+
+// role / organisation entry; dates and place sit flush right
+#let item(role, org, place, dates, details) = block(below: 0.9em, {
+  set block(spacing: 0.32em)
+  grid(columns: (1fr, auto), column-gutter: 0.6cm,
+    text(font: body, size: 10pt, weight: "bold", fill: ink)[#role],
+    text(size: 8.6pt, style: "italic", fill: muted)[#dates])
+  if org != "" or place != "" {
+    grid(columns: (1fr, auto), column-gutter: 0.6cm,
+      text(size: 9pt, fill: muted)[#org],
+      text(size: 8.6pt, style: "italic", fill: muted)[#place])
+  }
+  if details != "" { text(size: 9pt, fill: faint)[#details] }
+})
+
+// publication entry; calm reference style — title, then one muted meta line
+#let pub(year, authors, title, journal) = block(below: 0.68em, {
+  set par(leading: 0.5em)
+  block(spacing: 0.36em, text(size: 9.4pt, fill: ink)[#title])
+  block(spacing: 0.36em, text(size: 8.3pt, fill: muted)[#authors. #if journal != "" [#emph[#journal], ]#year.])
+})
+
+// abstract / poster entry; meta line names the congress it was presented at
+#let pubabs(authors, title, congress) = block(below: 0.68em, {
+  set par(leading: 0.5em)
+  block(spacing: 0.36em, text(size: 9.4pt, fill: ink)[#title])
+  block(spacing: 0.36em, text(size: 8.3pt, fill: muted)[#authors.#if congress != "" [ #emph[#congress].]])
+})
+
+// — header (tufte-memo style: title, rule, divided metadata band, rule) ————
+#let metafield(label, value) = [
+  #text(font: head, size: 7.5pt, tracking: 0.18em, fill: muted)[#upper(label)]
+  #v(0.3em)
+  #set text(size: 8.7pt, fill: faint)
+  #value
+]
+
+#text(font: head, size: 28pt, weight: "regular", fill: ink, tracking: 0.01em)[Christian Reitan]
+#v(-0.18em)
+#line(length: 100%, stroke: 0.7pt + ink)
+#block(above: 0.6em, below: 0.6em, grid(
+  columns: (1.5fr, 1.25fr, 1fr),
+  inset: (x, y) => (left: if x == 0 { 0pt } else { 0.9em }, right: 0.9em, top: 0pt, bottom: 0pt),
+  stroke: (x, y) => (left: if x > 0 { 0.4pt + rulecol } else { none }),
+  metafield("Befattning", [Specialistläkare i Kardiologi #linebreak() Med. Dr.]),
+  metafield("Kontakt", [
+    #i-phone #h(0.32em) +46 (0)70 476 09 83 #linebreak()
+    #i-mail #h(0.32em) christian.reitan\@ki.se #linebreak()
+    #i-gh #h(0.32em) github.com/reitancorp
+  ]),
+  metafield("Adress", [Lövängsgatan 12 #linebreak() 115 44 Stockholm]),
+))
+#line(length: 100%, stroke: 0.7pt + ink)
+
+// — Utbildning —————————————————————————————————————————————————————————
+#section[Utbildning / Examina]
+
+#item("Specialistkompetens i Kardiologi", "Socialstyrelsen", "Sverige", "november 2025",
+  "Bevis om specialistkompetens i kardiologi (board certified cardiologist).")
+#item("Legeautorisasjon", "Helsedirektoratet", "Norge", "juni 2019",
+  "Legitimation att arbeta som läkare i Norge.")
+#item("Medicine Doktor", "Lunds Universitet", "Lund, Sverige", "7 september 2018",
+  "Medicinska fakulteten, institutionen för kliniska vetenskaper, avd. för kardiologi. Avhandling: Cardiac Resynchronization Therapy – Risk stratification and long-term outcome.")
+#item("Legitimerad Läkare", "Socialstyrelsen", "Sverige", "6 juli 2017",
+  "Efter fullgjord allmäntjänstgöring vid Skånes Universitetssjukhus.")
+#item("Läkarexamen", "Lunds Universitet", "Lund, Sverige", "19 januari 2014",
+  "Efter fullgjord läkarutbildning vid Lunds Universitet.")
+#item("Studentexamen", "Katedralskolan", "Lund, Sverige", "juni 2006",
+  "Naturvetenskapligt program.")
+
+// — Arbetslivserfarenhet ———————————————————————————————————————————————
+#section[Arbetslivserfarenhet]
+
+#item("Specialistläkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "november 2025 – pågående", "Hjärtkliniken.")
+#item("ST-läkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "augusti 2020 – november 2025", "Hjärtkliniken.")
+#item("Legitimerad läkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "oktober 2018 – augusti 2020", "Medicinsk Enhet Thoraxkirurgi, Tema Hjärta-Kärl.")
+#item("Legitimerad läkare", "St Olavs Universitetssykehus", "Trondheim, Norge", "juni 2019 – 2020", "Vikarierande läkare, Klinikk for Thoraxkirurgi. Enstaka veckor.")
+#item("Legitimerad läkare", "Skånes Universitetssjukhus", "Lund, Sverige", "september 2017 – september 2018", "Sektion Thoraxkirurgi.")
+#item("Forskare", "Skånes Universitetssjukhus / Lunds Universitet", "Lund, Sverige", "juni 2017 – augusti 2017", "Forskare / doktorand, Kardiologi.")
+#item("Allmäntjänstgöring", "Skånes Universitetssjukhus", "Malmö, Sverige", "juni 2015 – juni 2017", "Allmäntjänstgöring med forskning (Forskar-AT).")
+#item("Underläkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2014 – juni 2015", "Thoraxkliniken.")
+#item("Underläkare", "Skånes Universitetssjukhus", "Lund, Sverige", "februari 2014 – juli 2014", "Akutmottagningen.")
+
+// — Anslag —————————————————————————————————————————————————————————————
+#section[Anslag]
+#item("Forskningsanslag", "Region Skåne", "Lund, Sverige", "2018", "Södra sjukvårdsregionens doktorandsanslag, 180 000 kr. Dnr. REGSKANE-724061.")
+
+// — Övrigt —————————————————————————————————————————————————————————————
+#section[Övrigt]
+
+#subsection[Handledarskap]
+#item("Doktorandhandledning", "Karolinska Institutet / Danderyds Sjukhus", "Stockholm, Sverige", "2020 – pågående",
+  "Bihandledare för Eleonora Hamiltons doktorandprojekt \"Post myocardial infarction heart failure — baseline characteristics, prognosis and treatment effects\".")
+
+#subsection[Affilieringar]
+#item("Anknuten forskare / Postdoc", "Karolinska Institutet", "Stockholm, Sverige", "2020 – pågående", "Inst. för kliniska vetenskaper Danderyds sjukhus, Kardiologi.")
+#item("Anknuten forskare", "Karolinska Institutet", "Stockholm, Sverige", "2020 – 2021", "Inst. för molekylär medicin och kirurgi, Thoraxkirurgi.")
+#item("Anknuten forskare", "Lunds Universitet", "Lund, Sverige", "2018 – 2020", "Inst. för kliniska vetenskaper Lund, Kardiologi.")
+#item("Doktorand", "Lunds Universitet", "Lund, Sverige", "2014 – 2018", "Inst. för kliniska vetenskaper Lund, Kardiologi.")
+
+#subsection[Specialistexamina]
+#item("European Exam in Core Cardiology (EECC)", "European Society of Cardiology", "", "2025", "Godkänt europeiskt kunskapsprov i klinisk kardiologi.")
+#item("Specialistexamen i kardiologi", "Svenska Cardiologföreningen", "", "2025", "Godkänt praktiskt och muntligt specialistprov i kardiologi.")
+
+#subsection[Kurser]
+#item("Introductory Doctoral Supervision Course", "Karolinska Institutet", "Solna, Sverige", "3–6 oktober 2022", "Forskarhandledarutbildning, campus Solna.")
+#item("CALS", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2019", "Cardiac Surgery Advanced Life Support — hjärtstoppsomhändertagande av hjärtopererade patienter.")
+#item("ATLS", "Norra Älvsborgs Länssjukhus", "Trollhättan, Sverige", "november 2017", "Advanced Trauma Life Support — akut traumaomhändertagande.")
+
+#subsection[Språk]
+#block(below: 0.7em, grid(
+  columns: (3cm, 1fr), row-gutter: 0.35em,
+  text(weight: "bold")[Norska],   text(fill: faint)[Modersmål],
+  text(weight: "bold")[Svenska],  text(fill: faint)[Modersmål],
+  text(weight: "bold")[Engelska], text(fill: faint)[Goda kunskaper],
+  text(weight: "bold")[Tyska],    text(fill: faint)[Basal nivå],
+))
+
+#subsection[Färdigheter]
+#block(below: 0.5em, [
+  #text(weight: "bold")[Programmering.] #text(fill: faint)[ Reproducerbar dataanalys i R (tidyverse) och Quarto, versionshantering med Git samt typsättning i LaTeX och Typst.] \
+  #text(weight: "bold")[Statistik.] #text(fill: faint)[ Praktisk erfarenhet av epidemiologisk statistik — relativ överlevnad, propensity score-baserade metoder, ML-metoder och tidy data.] \
+  #text(weight: "bold")[Körkort.] #text(fill: faint)[ Klass B.]
+])
+
+#pagebreak()
+
+// — Publikationer ——————————————————————————————————————————————————————
+#section[Publikationer]
+#block(below: 0.65em, text(size: 8.5pt, style: "italic", fill: muted)[
+  Automatisk lista genererad från Google Scholar.
+  Se #link("https://scholar.google.com/citations?user=S3TOd7gAAAAJ&hl=sv")[scholar-profilen] för DOI:er och citeringar.
+])
+
+#import "_pubs-articles.typ": articles
+#for p in articles { pub(..p) }
+
+#section[Abstrakt, postrar och presentationer]
+#block(below: 0.65em, text(size: 8.5pt, style: "italic", fill: muted)[
+  Konferensabstrakt och postrar, automatiskt avskilda från publikationslistan ovan.
+])
+
+#import "_pubs-posters.typ": posters
+#for p in posters { pubabs(..p) }
+````

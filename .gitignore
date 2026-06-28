@@ -4,3 +4,10 @@
 .Ruserdata
 
 .DS_Store
+
+# Quarto / Typst render artifacts (publication lists are regenerated from Scholar on each render)
+.quarto/
+cv/_pubs-articles.typ
+cv/_pubs-posters.typ
+cv/cv.typ
+cv/cv_files/

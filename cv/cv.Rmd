@@ -1,6 +1,6 @@
 ---
 name: Christian Reitan
-position: "Leg. Läk., Med. Dr."
+position: "Specialistläkare i Kardiologi · Med. Dr."
 address: "Lövängsgatan 12, 11544 Stockholm"
 phone: +46 (0) 70 476 09 83
 email: "christian.reitan@ki.se"
@@ -27,7 +27,7 @@ pubs <- scholar::get_publications("S3TOd7gAAAAJ&hl") %>%
                   stringr::str_trim(),
                 journal = journal %>% 
                   replace(journal %in% "bioRxiv", "BioRxiv"), 
-                first_author = case_when(stringr::str_starts(author, "S Abbott") ~ TRUE,
+                first_author = case_when(stringr::str_starts(author, "C Reitan") ~ TRUE,
                                          TRUE ~ FALSE),
                 preprint = case_when(journal %in% c("bioRxiv", "BioRxiv") ~ TRUE,
                                          TRUE ~ FALSE)) %>% 
@@ -35,30 +35,46 @@ pubs <- scholar::get_publications("S3TOd7gAAAAJ&hl") %>%
   mutate(journal = case_when(journal == 'Lund University' ~ 'Lund University, Thesis',
                              TRUE ~ as.character(journal)))
 
-# Manually remove posters
-posters <- c("Early Subjective Improvement of Exercise Capacity is an Indpendent Predictor of Long Term Survival in Cardiac Resynchronization Therapy Patients",
-             "Long-term results of cardiac resynchronization therapy: A comparison between CRT-pacemakers versus primary prophylactic CRT-defibrillators (vol 38, pg 758, 2015)",
-             "3291 Achieved biventricular pacing during the first year of follow-up predicts long-term outcome in patients with heart failure treated with cardiac resynchronization therapy",
-             "P1950 CHA2DS2-VASC score in a cohort of CRT patients",
-             "CHA2DS2-VASC score in a cohort of CRT patients",
-             "Ventricular high rate episodes predict increased mortality in heart failure patients treated with CRT (vol 49, pg 20, 2015)",
-             "P5683 Incremental hazard associated with the degree of advanced intaratrial block in cardiac resynchronization therapy treated heart failure patients",
-             "Reclassification of Treatment Strategy With Instantaneous Wave-Free Ratio and Fractional Flow Reserve",
-             "Positive Response to Cardiac Resynchronization Therapy-The Role of NTproBNP",
-             "Incremental hazard associated with the degree of advanced intaratrial block in cardiac resynchronization therapy treated heart failure patients"
-)
-
-# Unelegant solution but wtf
-`%notin%` <- Negate(`%in%`)
-pubs <- 
-pubs %>%
-  filter(title %notin% posters) 
-
 # Add year to SCAPIS - might remove later
-pubs <- 
+pubs <-
 pubs %>%
   mutate(year = ifelse(pubid == "4DMP91E08xMC", 2022, year)) %>%
   arrange(desc(year))
+
+# Conference abstracts, posters, errata, author replies and duplicate entries
+# to keep OUT of the main publication list. These are matched as case-insensitive
+# regular expressions against the title (str_detect), not as exact strings, so
+# they keep working even when Google Scholar later tweaks a title (e.g. drops a
+# "(vol 38, pg 758, 2015)" suffix or fixes a typo) - the old exact-match list had
+# silently stopped catching several of these.
+#
+# To move an item: add a short distinctive phrase from its title below.
+# Everything matched here is shown under "Abstrakt, postrar och presentationer"
+# instead of being deleted, so nothing is ever silently lost - render and review.
+poster_patterns <- c(
+  "^P?[0-9]{3,}",                                       # ESC abstract IDs, e.g. "P5683", "P1950", "3291"
+  "\\(vol [0-9]+",                                      # erratum reprints, e.g. "(vol 49, pg 20, 2015)"
+  "Response by Reitan et al to Letter",                 # author reply / correspondence
+  "Early Subjective Improvement of Exercise Capacity",  # Circulation abstract, 2013
+  "Achieved biventricular pacing during the first year",
+  "CHA2DS2-?VASC score in a cohort of CRT",
+  "Incremental hazard associated with the degree of advanced",
+  "Ventricular high rate episodes predict increased mortality in heart failure patients treated with CRT",
+  # ESC / European Heart Journal supplement abstracts that duplicate a full paper:
+  "Prevalence and temporal trends of risk factors among young patients",
+  "Clinical and economic burden of patients with and without myocardial infarction",
+  "Left ventricular systolic dysfunction after acute myocardial infarction is associated with a high symptom burden",
+  "Comparison of sodium-glucose co-transporter-2 inhibitors and glucagon-like peptide-1 receptor agonists",
+  "The effect of Glucagon-like peptide-1 receptor agonists on cardiovascular outcomes"
+)
+
+is_poster <- stringr::str_detect(
+  pubs$title,
+  stringr::regex(paste(poster_patterns, collapse = "|"), ignore_case = TRUE)
+)
+
+articles    <- pubs[!is_poster, ]
+poster_pubs <- pubs[is_poster, ]
 ```
 
 # Utbildning/Examina
@@ -79,7 +95,8 @@ tribble(
 ```{r work_exp}
 tribble(
   ~ role, ~ company, ~ loc, ~ dates, ~ details,
-  "ST-läkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "augusti 2020 - pågående", "Hjärtkliniken",
+  "Specialistläkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "november 2025 - pågående", "Hjärtkliniken",
+  "ST-läkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "augusti 2020 - november 2025", "Hjärtkliniken",
     "Legitimerad läkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "oktober 2018 - augusti 2020", "Medicinsk Enhet Thoraxkirurgi, Tema Hjärta-Kärl",
   "Legitimerad läkare", "St Olavs Universitetssykehus", "Trondheim, Norge", "juni 2019 - 2020", "Vikarierande läkare, Klinikk for Thoraxkirurgi. Enstaka veckor.",
   "Legitimerad läkare", "Skånes Universitetssjukhus", "Lund, Sverige", "september 2017 -  september 2018", "Sektion Thoraxkirurgi",
@@ -126,7 +143,7 @@ tribble(
 ```
 
 ## Kurser
-```{r courses, eval = F}
+```{r courses}
 tribble(
   ~ role, ~ company, ~ loc, ~ dates, ~ details,
   "CALS", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2019", "Cardiac Surgery Advanced Life Support, hjärtstoppsomhändertagande av hjärtopererade patienter.",
@@ -177,7 +194,7 @@ tribble(
 
 
 ```{r}
-pubs %>% 
+articles %>%
   mutate(year = as.character(year)) %>%
   detailed_entries(
     what = title,
@@ -185,7 +202,25 @@ pubs %>%
     with = author,
     where = journal,
     .protect = TRUE
-  ) 
+  )
+ ```
+
+\pagebreak
+
+# Abstrakt, postrar och presentationer
+
+*Konferensabstrakt och postrar, automatiskt avskilda från publikationslistan ovan.*
+
+```{r}
+poster_pubs %>%
+  mutate(year = as.character(year)) %>%
+  detailed_entries(
+    what = title,
+    when = year,
+    with = author,
+    where = journal,
+    .protect = TRUE
+  )
  ```
 
 
