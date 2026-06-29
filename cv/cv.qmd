@@ -33,6 +33,22 @@ clean_journal <- function(v) {
   trimws(v)
 }
 
+## Normalise journal-name casing (Scholar stores it inconsistently): title-case
+## words, but keep acronyms (BMJ, JACC, NT-ProBNP) and lowercase small words.
+title_journal <- function(s) {
+  if (is.na(s) || s == "") return(s)
+  small <- c("of", "the", "and", "in", "for", "on", "a", "an", "to", "vs", "or", "with", "at", "by", "de", "la")
+  words <- strsplit(s, " ", fixed = TRUE)[[1]]
+  for (i in seq_along(words)) {
+    w <- words[i]
+    if (nchar(gsub("[^A-Z]", "", w)) >= 2) next                       # keep acronyms unchanged
+    lw <- tolower(w)
+    if (i > 1 && gsub("[[:punct:]]", "", lw) %in% small) { words[i] <- lw; next }
+    words[i] <- sub("([[:alpha:]])", "\\U\\1", lw, perl = TRUE)
+  }
+  paste(words, collapse = " ")
+}
+
 scrape_pubs <- function(id) {
   url <- sprintf("https://scholar.google.com/citations?user=%s&hl=en&cstart=0&pagesize=100", id)
   res <- httr::GET(url, httr::user_agent("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"))
@@ -72,6 +88,7 @@ pubs <- pubs[!is.na(pubs$year)  & trimws(pubs$year)  != "", ]   # drop entries w
 ## captured before the journal name is tidied just below.
 venue_all <- paste(pubs$journal, pubs$meta)
 pubs$journal <- vapply(pubs$journal, clean_journal, character(1))
+pubs$journal <- vapply(pubs$journal, title_journal, character(1))   # normalise journal-name casing
 pubs$journal[grepl("^Cardiac Resynchronization Therapy-Risk Stratification", pubs$title)] <-
   "Lunds universitet, avhandling"                       # the doctoral thesis (set after cleaning)
 
@@ -86,11 +103,12 @@ pubs$title <- sub("Indpendent", "Independent", pubs$title)   # fix a typo in the
 ## reprints ("(vol …)") are dropped; the published letter-reply stays an article.
 is_erratum  <- grepl("\\(vol [0-9]+", pubs$title)
 is_letter   <- grepl("^Response by Reitan et al to Letter", pubs$title)
+is_dup      <- grepl("^Abbreviated DAPT after PCI with drug coated balloons", pubs$title, ignore.case = TRUE)
 is_supp     <- grepl("suppl", venue_all, ignore.case = TRUE)
 is_known    <- grepl("Incremental hazard associated with the degree of advanced", pubs$title)
 is_abstract <- (is_supp | is_known) & !is_erratum & !is_letter
 
-keep <- !is_erratum                                     # drop duplicate erratum reprints
+keep <- !is_erratum & !is_dup                           # drop erratum reprints and a duplicate Scholar record
 pubs <- pubs[keep, ]; venue_all <- venue_all[keep]; is_abstract <- is_abstract[keep]
 
 ## Infer the congress each abstract was presented at, from its supplement source.
@@ -107,6 +125,18 @@ pubs$congress <- mapply(infer_congress, pubs$journal, venue_all, pubs$year, USE.
 articles  <- pubs[!is_abstract, ]
 abstracts <- pubs[is_abstract, ]
 abstracts <- abstracts[!duplicated(tolower(gsub("[^a-z0-9]", "", abstracts$title))), ]  # merge P-prefixed/bare dups
+
+## reduce abstracts to the fields the layout uses, then append manually-entered
+## presentations (named talks not indexed as separate Google Scholar records).
+abstracts <- abstracts[, c("authors", "title", "congress", "year")]
+presentations <- data.frame(
+  authors  = "C Reitan",
+  title    = "Loss of life expectancy after myocardial infarction",
+  congress = "ESC Congress 2023 — Registries on cardiovascular risk and prevention",
+  year     = "2023",
+  stringsAsFactors = FALSE
+)
+abstracts <- rbind(abstracts, presentations)
 
 articles  <- articles[order(-as.numeric(articles$year)), ]
 abstracts <- abstracts[order(-as.numeric(abstracts$year)), ]
@@ -168,18 +198,19 @@ writeLines(paste0(
 // — building blocks ———————————————————————————————————————————————————
 #let section(title) = {
   v(1.05em, weak: true)
-  block(below: 0.35em, text(font: head, size: 11pt, weight: "regular", tracking: 0.16em, fill: ink)[#upper(title)])
-  line(length: 100%, stroke: 0.5pt + luma(55%))
-  v(0.5em)
+  block(sticky: true, below: 0.5em, {
+    block(below: 0.35em, text(font: head, size: 11pt, weight: "regular", tracking: 0.16em, fill: ink)[#upper(title)])
+    line(length: 100%, stroke: 0.5pt + luma(55%))
+  })
 }
 
 #let subsection(title) = block(
-  above: 1.0em, below: 0.5em,
+  above: 1.0em, below: 0.5em, sticky: true,
   text(font: head, size: 9pt, weight: "regular", tracking: 0.08em, fill: muted)[#upper(title)],
 )
 
 // role / organisation entry; dates and place sit flush right
-#let item(role, org, place, dates, details) = block(below: 0.9em, {
+#let item(role, org, place, dates, details) = block(below: 0.9em, breakable: false, {
   set block(spacing: 0.32em)
   grid(columns: (1fr, auto), column-gutter: 0.6cm,
     text(font: body, size: 10pt, weight: "bold", fill: ink)[#role],
@@ -214,14 +245,14 @@ writeLines(paste0(
   #value
 ]
 
-#text(font: head, size: 28pt, weight: "regular", fill: ink, tracking: 0.01em)[Christian Reitan]
-#v(-0.18em)
+#text(font: head, size: 25pt, weight: "regular", fill: ink, tracking: 0.14em)[#upper[Christian Reitan]]
+#v(-0.3em)
 #line(length: 100%, stroke: 0.7pt + ink)
 #block(above: 0.6em, below: 0.6em, grid(
   columns: (1.5fr, 1.25fr, 1fr),
   inset: (x, y) => (left: if x == 0 { 0pt } else { 0.9em }, right: 0.9em, top: 0pt, bottom: 0pt),
   stroke: (x, y) => (left: if x > 0 { 0.4pt + rulecol } else { none }),
-  metafield("Befattning", [Specialistläkare i Kardiologi #linebreak() Med. Dr.]),
+  metafield("Titel", [Specialistläkare i kardiologi #linebreak() Medicine Doktor]),
   metafield("Kontakt", [
     #i-phone #h(0.32em) +46 (0)70 476 09 83 #linebreak()
     #i-mail #h(0.32em) christian.reitan\@ki.se #linebreak()
@@ -234,13 +265,13 @@ writeLines(paste0(
 // — Utbildning —————————————————————————————————————————————————————————
 #section[Utbildning / Examina]
 
-#item("Specialistkompetens i Kardiologi", "Socialstyrelsen", "Sverige", "november 2025",
+#item("Specialistkompetens i kardiologi", "Socialstyrelsen", "Sverige", "november 2025",
   "Bevis om specialistkompetens i kardiologi (board certified cardiologist).")
 #item("Legeautorisasjon", "Helsedirektoratet", "Norge", "juni 2019",
-  "Legitimation att arbeta som läkare i Norge.")
+  "Läkarlegitimation, Norge.")
 #item("Medicine Doktor", "Lunds Universitet", "Lund, Sverige", "7 september 2018",
   "Medicinska fakulteten, institutionen för kliniska vetenskaper, avd. för kardiologi. Avhandling: Cardiac Resynchronization Therapy – Risk stratification and long-term outcome.")
-#item("Legitimerad Läkare", "Socialstyrelsen", "Sverige", "6 juli 2017",
+#item("Legitimerad läkare", "Socialstyrelsen", "Sverige", "6 juli 2017",
   "Efter fullgjord allmäntjänstgöring vid Skånes Universitetssjukhus.")
 #item("Läkarexamen", "Lunds Universitet", "Lund, Sverige", "19 januari 2014",
   "Efter fullgjord läkarutbildning vid Lunds Universitet.")
@@ -250,19 +281,24 @@ writeLines(paste0(
 // — Arbetslivserfarenhet ———————————————————————————————————————————————
 #section[Arbetslivserfarenhet]
 
-#item("Specialistläkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "november 2025 – pågående", "Hjärtkliniken.")
-#item("ST-läkare i Kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "augusti 2020 – november 2025", "Hjärtkliniken.")
+#item("Specialistläkare i kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "november 2025 – pågående", "Hjärtkliniken.")
+#item("ST-läkare i kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "augusti 2020 – november 2025", "Hjärtkliniken.")
 #item("Legitimerad läkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "oktober 2018 – augusti 2020", "Medicinsk Enhet Thoraxkirurgi, Tema Hjärta-Kärl.")
 #item("Legitimerad läkare", "St Olavs Universitetssykehus", "Trondheim, Norge", "juni 2019 – 2020", "Vikarierande läkare, Klinikk for Thoraxkirurgi. Enstaka veckor.")
 #item("Legitimerad läkare", "Skånes Universitetssjukhus", "Lund, Sverige", "september 2017 – september 2018", "Sektion Thoraxkirurgi.")
-#item("Forskare", "Skånes Universitetssjukhus / Lunds Universitet", "Lund, Sverige", "juni 2017 – augusti 2017", "Forskare / doktorand, Kardiologi.")
-#item("Allmäntjänstgöring", "Skånes Universitetssjukhus", "Malmö, Sverige", "juni 2015 – juni 2017", "Allmäntjänstgöring med forskning (Forskar-AT).")
+#item("Forskare", "Skånes Universitetssjukhus / Lunds Universitet", "Lund, Sverige", "juni 2017 – augusti 2017", "Doktorand, kardiologi.")
+#item("Allmäntjänstgöring", "Skånes Universitetssjukhus", "Malmö, Sverige", "juni 2015 – juni 2017", "Med forskning (Forskar-AT).")
 #item("Underläkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2014 – juni 2015", "Thoraxkliniken.")
 #item("Underläkare", "Skånes Universitetssjukhus", "Lund, Sverige", "februari 2014 – juli 2014", "Akutmottagningen.")
 
+#pagebreak()
+
 // — Anslag —————————————————————————————————————————————————————————————
 #section[Anslag]
-#item("Forskningsanslag", "Region Skåne", "Lund, Sverige", "2018", "Södra sjukvårdsregionens doktorandsanslag, 180 000 kr. Dnr. REGSKANE-724061.")
+#item("Projektanslag", "ALF, Region Stockholm", "Stockholm, Sverige", "2027 – 2029", "3 × 300 000 kr för projektet \"Net Effects of Myocardial Infarction on Life Expectancy: Development of an Individualized Prognostic Tool\". Dnr FoUI-1044130 (preliminärt beslut).")
+#item("Projektanslag", "Hjärt-Lungfonden", "Stockholm, Sverige", "2026 – 2027", "2 × 300 000 kr för projektet \"Net effects of myocardial infarction on long-term prognosis\". Ansökan nr 20250663.")
+#item("Internt forskningsanslag", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "2021", "500 000 kr.")
+#item("Forskningsanslag", "Region Skåne", "Lund, Sverige", "2018", "Södra sjukvårdsregionens doktorandsanslag, 180 000 kr. Dnr REGSKANE-724061.")
 
 // — Övrigt —————————————————————————————————————————————————————————————
 #section[Övrigt]
@@ -272,10 +308,10 @@ writeLines(paste0(
   "Bihandledare för Eleonora Hamiltons doktorandprojekt \"Post myocardial infarction heart failure — baseline characteristics, prognosis and treatment effects\".")
 
 #subsection[Affilieringar]
-#item("Anknuten forskare / Postdoc", "Karolinska Institutet", "Stockholm, Sverige", "2020 – pågående", "Inst. för kliniska vetenskaper Danderyds sjukhus, Kardiologi.")
-#item("Anknuten forskare", "Karolinska Institutet", "Stockholm, Sverige", "2020 – 2021", "Inst. för molekylär medicin och kirurgi, Thoraxkirurgi.")
-#item("Anknuten forskare", "Lunds Universitet", "Lund, Sverige", "2018 – 2020", "Inst. för kliniska vetenskaper Lund, Kardiologi.")
-#item("Doktorand", "Lunds Universitet", "Lund, Sverige", "2014 – 2018", "Inst. för kliniska vetenskaper Lund, Kardiologi.")
+#item("Anknuten forskare / Postdoc", "Karolinska Institutet", "Stockholm, Sverige", "2020 – pågående", "Inst. för kliniska vetenskaper Danderyds sjukhus, kardiologi.")
+#item("Anknuten forskare", "Karolinska Institutet", "Stockholm, Sverige", "2020 – 2021", "Inst. för molekylär medicin och kirurgi, thoraxkirurgi.")
+#item("Anknuten forskare", "Lunds Universitet", "Lund, Sverige", "2018 – 2020", "Inst. för kliniska vetenskaper Lund, kardiologi.")
+#item("Doktorand", "Lunds Universitet", "Lund, Sverige", "2014 – 2018", "Inst. för kliniska vetenskaper Lund, kardiologi.")
 
 #subsection[Specialistexamina]
 #item("European Exam in Core Cardiology (EECC)", "European Society of Cardiology", "", "2025", "Godkänt europeiskt kunskapsprov i klinisk kardiologi.")
