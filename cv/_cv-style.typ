@@ -27,7 +27,7 @@
   set document(title: name + " — CV", author: name)
   set page(
     paper: "a4",
-    margin: (x: 2.2cm, top: 1.9cm, bottom: 1.9cm),
+    margin: (x: 2.2cm, top: 1.87cm, bottom: 1.6cm),
     footer: context [
       #set text(font: body, size: 7.5pt, fill: muted)
       #grid(

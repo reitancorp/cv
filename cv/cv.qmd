@@ -260,8 +260,6 @@ writeLines(paste0(
 #import "_pubs-articles.typ": articles
 #import "_pubs-posters.typ": posters
 
-#pagebreak()
-
 #section[Publikationer]
 #listnote[
   #articles.len() publikationer — automatisk lista genererad från Google Scholar.
