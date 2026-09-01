@@ -96,6 +96,24 @@ pubs$journal[grepl("^Cardiac Resynchronization Therapy-Risk Stratification", pub
 pubs$title <- sub("^P?[0-9]{3,}\\s+", "", pubs$title)
 pubs$title <- sub("Indpendent", "Independent", pubs$title)   # fix a typo in the Scholar-indexed title
 
+## ── Author-list overrides ─────────────────────────────────────────────────
+## Some Scholar records store a mangled author string: degrees fused into the
+## initials ("MD, J Malmqvist" -> "MDJ Malmqvist") and co-authors dropped, so
+## C Reitan can vanish from a paper he is on. Where that happens, replace the
+## string with the publisher's own metadata (via Crossref, keyed by DOI).
+## Keys are matched as a fixed substring of the title; drop an entry once
+## Scholar's own record is corrected.
+author_fixes <- list(
+  # 10.1016/j.jcmg.2026.08.004 — Scholar keeps only 4 of 11 authors, C Reitan among the lost
+  "Incremental Predictive Value of Deep Learning" = paste(
+    "J Malmqvist, C Wang, G Bergström, G Engström, E Hagström, J Juszczyk,",
+    "R Kader, S Söderberg, CJ Östgren, C Reitan, T Jernberg")
+)
+for (pat in names(author_fixes)) {
+  hit <- grepl(pat, pubs$title, fixed = TRUE)
+  if (any(hit)) pubs$authors[hit] <- author_fixes[[pat]]
+}
+
 ## ── Sort conference abstracts / posters out of the main publication list ──
 ## An entry counts as a congress abstract if it was published in a congress
 ## supplement (the robust signal: EHJ "Supplement", Circulation "Suppl"), plus a
@@ -157,112 +175,19 @@ writeLines(paste0(
 ```
 
 ````{=typst}
-// Minimalist single-column layout. Gill Sans headings, Palatino body.
+// Layout lives in _cv-style.typ. Content only, below.
+#import "_cv-style.typ": *
 
-#set document(title: "Christian Reitan — CV", author: "Christian Reitan")
+#show: cv-setup.with(name: "Christian Reitan")
 
-#let ink     = luma(13%)
-#let muted   = luma(42%)
-#let faint   = luma(32%)
-#let rulecol = luma(72%)
-#let head    = "Gill Sans"
-#let body    = "Palatino"
-
-#set page(
-  paper: "a4",
-  margin: (x: 2.2cm, top: 1.7cm, bottom: 1.6cm),
-  footer: context [
-    #set text(font: body, size: 7.5pt, fill: muted)
-    #line(length: 100%, stroke: 0.3pt + rulecol)
-    #v(0.2em)
-    #grid(
-      columns: (1fr, 1fr, 1fr),
-      align(left)[Christian Reitan],
-      align(center)[Curriculum Vitæ],
-      align(right)[#counter(page).display("1 / 1", both: true)],
-    )
-  ],
-)
-
-#set text(font: body, size: 9.6pt, fill: ink, lang: "sv")
-#set par(justify: false, leading: 0.6em)
-
-// — FontAwesome contact icons —————————————————————————————————————————
-#let ic(code) = box(baseline: 12%, text(font: "FontAwesome", size: 8.5pt, fill: muted)[#code])
-#let i-loc   = ic("\u{f041}")
-#let i-phone = ic("\u{f095}")
-#let i-mail  = ic("\u{f0e0}")
-#let i-gh    = ic("\u{f09b}")
-#let dotsep  = [#h(0.55em) #text(fill: rulecol)[|] #h(0.55em)]
-
-// — building blocks ———————————————————————————————————————————————————
-#let section(title) = {
-  v(1.05em, weak: true)
-  block(sticky: true, below: 0.5em, {
-    block(below: 0.35em, text(font: head, size: 11pt, weight: "regular", tracking: 0.16em, fill: ink)[#upper(title)])
-    line(length: 100%, stroke: 0.5pt + luma(55%))
-  })
-}
-
-#let subsection(title) = block(
-  above: 1.0em, below: 0.5em, sticky: true,
-  text(font: head, size: 9pt, weight: "regular", tracking: 0.08em, fill: muted)[#upper(title)],
-)
-
-// role / organisation entry; dates and place sit flush right
-#let item(role, org, place, dates, details) = block(below: 0.9em, breakable: false, {
-  set block(spacing: 0.32em)
-  grid(columns: (1fr, auto), column-gutter: 0.6cm,
-    text(font: body, size: 10pt, weight: "bold", fill: ink)[#role],
-    text(size: 8.6pt, style: "italic", fill: muted)[#dates])
-  if org != "" or place != "" {
-    grid(columns: (1fr, auto), column-gutter: 0.6cm,
-      text(size: 9pt, fill: muted)[#org],
-      text(size: 8.6pt, style: "italic", fill: muted)[#place])
-  }
-  if details != "" { text(size: 9pt, fill: faint)[#details] }
-})
-
-// publication entry; calm reference style — title, then one muted meta line
-#let pub(year, authors, title, journal) = block(below: 0.68em, {
-  set par(leading: 0.5em)
-  block(spacing: 0.36em, text(size: 9.4pt, fill: ink)[#title])
-  block(spacing: 0.36em, text(size: 8.3pt, fill: muted)[#authors. #if journal != "" [#emph[#journal], ]#year.])
-})
-
-// abstract / poster entry; meta line names the congress it was presented at
-#let pubabs(authors, title, congress) = block(below: 0.68em, {
-  set par(leading: 0.5em)
-  block(spacing: 0.36em, text(size: 9.4pt, fill: ink)[#title])
-  block(spacing: 0.36em, text(size: 8.3pt, fill: muted)[#authors.#if congress != "" [ #emph[#congress].]])
-})
-
-// — header (tufte-memo style: title, rule, divided metadata band, rule) ————
-#let metafield(label, value) = [
-  #text(font: head, size: 7.5pt, tracking: 0.18em, fill: muted)[#upper(label)]
-  #v(0.3em)
-  #set text(size: 8.7pt, fill: faint)
-  #value
-]
-
-#text(font: head, size: 25pt, weight: "regular", fill: ink, tracking: 0.14em)[#upper[Christian Reitan]]
-#v(-0.3em)
-#line(length: 100%, stroke: 0.7pt + ink)
-#block(above: 0.6em, below: 0.6em, grid(
-  columns: (1.5fr, 1.25fr, 1fr),
-  inset: (x, y) => (left: if x == 0 { 0pt } else { 0.9em }, right: 0.9em, top: 0pt, bottom: 0pt),
-  stroke: (x, y) => (left: if x > 0 { 0.4pt + rulecol } else { none }),
-  metafield("Titel", [Specialistläkare i kardiologi #linebreak() Medicine Doktor]),
-  metafield("Kontakt", [
-    #i-phone #h(0.32em) +46 (0)70 476 09 83 #linebreak()
-    #i-mail #h(0.32em) christian.reitan\@ki.se #linebreak()
-    #i-gh #h(0.32em) github.com/reitancorp
-  ]),
-  metafield("Adress", [Lövängsgatan 12 #linebreak() 115 44 Stockholm]),
+#cv-header("Christian Reitan", (
+  "Specialistläkare i kardiologi, Medicine Doktor",
+  "Lövängsgatan 12, 115 44 Stockholm",
+  "+46 70 476 09 83",
+  "christian.reitan@ki.se",
+  "github.com/reitancorp",
 ))
-#line(length: 100%, stroke: 0.7pt + ink)
 
-// — Utbildning —————————————————————————————————————————————————————————
 #section[Utbildning / Examina]
 
 #item("Specialistkompetens i kardiologi", "Socialstyrelsen", "Sverige", "november 2025",
@@ -278,7 +203,6 @@ writeLines(paste0(
 #item("Studentexamen", "Katedralskolan", "Lund, Sverige", "juni 2006",
   "Naturvetenskapligt program.")
 
-// — Arbetslivserfarenhet ———————————————————————————————————————————————
 #section[Arbetslivserfarenhet]
 
 #item("Specialistläkare i kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "november 2025 – pågående", "Hjärtkliniken.")
@@ -291,16 +215,13 @@ writeLines(paste0(
 #item("Underläkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2014 – juni 2015", "Thoraxkliniken.")
 #item("Underläkare", "Skånes Universitetssjukhus", "Lund, Sverige", "februari 2014 – juli 2014", "Akutmottagningen.")
 
-#pagebreak()
-
-// — Anslag —————————————————————————————————————————————————————————————
 #section[Anslag]
+
 #item("Projektanslag", "ALF, Region Stockholm", "Stockholm, Sverige", "2027 – 2029", "3 × 300 000 kr för projektet \"Net Effects of Myocardial Infarction on Life Expectancy: Development of an Individualized Prognostic Tool\". Dnr FoUI-1044130 (preliminärt beslut).")
 #item("Projektanslag", "Hjärt-Lungfonden", "Stockholm, Sverige", "2026 – 2027", "2 × 300 000 kr för projektet \"Net effects of myocardial infarction on long-term prognosis\". Ansökan nr 20250663.")
 #item("Internt forskningsanslag", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "2021", "500 000 kr.")
 #item("Forskningsanslag", "Region Skåne", "Lund, Sverige", "2018", "Södra sjukvårdsregionens doktorandsanslag, 180 000 kr. Dnr REGSKANE-724061.")
 
-// — Övrigt —————————————————————————————————————————————————————————————
 #section[Övrigt]
 
 #subsection[Handledarskap]
@@ -323,38 +244,36 @@ writeLines(paste0(
 #item("ATLS", "Norra Älvsborgs Länssjukhus", "Trollhättan, Sverige", "november 2017", "Advanced Trauma Life Support — akut traumaomhändertagande.")
 
 #subsection[Språk]
-#block(below: 0.7em, grid(
-  columns: (3cm, 1fr), row-gutter: 0.35em,
-  text(weight: "bold")[Norska],   text(fill: faint)[Modersmål],
-  text(weight: "bold")[Svenska],  text(fill: faint)[Modersmål],
-  text(weight: "bold")[Engelska], text(fill: faint)[Goda kunskaper],
-  text(weight: "bold")[Tyska],    text(fill: faint)[Basal nivå],
+#pairs((
+  ("Norska",   "Modersmål"),
+  ("Svenska",  "Modersmål"),
+  ("Engelska", "Goda kunskaper"),
+  ("Tyska",    "Basal nivå"),
 ))
 
 #subsection[Färdigheter]
-#block(below: 0.5em, [
-  #text(weight: "bold")[Programmering.] #text(fill: faint)[ Reproducerbar dataanalys i R (tidyverse) och Quarto, versionshantering med Git samt typsättning i LaTeX och Typst.] \
-  #text(weight: "bold")[Statistik.] #text(fill: faint)[ Praktisk erfarenhet av epidemiologisk statistik — relativ överlevnad, propensity score-baserade metoder, ML-metoder och tidy data.] \
-  #text(weight: "bold")[Körkort.] #text(fill: faint)[ Klass B.]
-])
+#runin("Programmering.", " Reproducerbar dataanalys i R (tidyverse) och Quarto, versionshantering med Git samt typsättning i LaTeX och Typst.")
+#runin("Statistik.", " Praktisk erfarenhet av epidemiologisk statistik — relativ överlevnad, propensity score-baserade metoder, ML-metoder och tidy data.")
+#runin("Körkort.", " Klass B.")
+
+// — publications, generated by the R chunk ————————————————————————————
+#import "_pubs-articles.typ": articles
+#import "_pubs-posters.typ": posters
 
 #pagebreak()
 
-// — Publikationer ——————————————————————————————————————————————————————
 #section[Publikationer]
-#block(below: 0.65em, text(size: 8.5pt, style: "italic", fill: muted)[
-  Automatisk lista genererad från Google Scholar.
-  Se #link("https://scholar.google.com/citations?user=S3TOd7gAAAAJ&hl=sv")[scholar-profilen] för DOI:er och citeringar.
-])
-
-#import "_pubs-articles.typ": articles
-#for p in articles { pub(..p) }
+#listnote[
+  #articles.len() publikationer — automatisk lista genererad från Google Scholar.
+  Se #link("https://scholar.google.com/citations?user=S3TOd7gAAAAJ&hl=sv")[scholar-profilen]
+  för DOI:er och citeringar.
+]
+#for (i, p) in articles.enumerate() { pub(i + 1, ..p) }
 
 #section[Abstrakt, postrar och presentationer]
-#block(below: 0.65em, text(size: 8.5pt, style: "italic", fill: muted)[
-  Konferensabstrakt och postrar, automatiskt avskilda från publikationslistan ovan.
-])
-
-#import "_pubs-posters.typ": posters
-#for p in posters { pubabs(..p) }
+#listnote[
+  #posters.len() konferensabstrakt och presentationer, automatiskt avskilda
+  från publikationslistan ovan.
+]
+#for (i, p) in posters.enumerate() { pubabs(i + 1, ..p) }
 ````
