@@ -11,3 +11,6 @@ cv/_pubs-articles.typ
 cv/_pubs-posters.typ
 cv/cv.typ
 cv/cv_files/
+
+# Legacy pandoc-rendered README artifact
+README.html
