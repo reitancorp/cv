@@ -215,6 +215,20 @@ writeLines(paste0(
 #item("Underläkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2014 – juni 2015", "Thoraxkliniken.")
 #item("Underläkare", "Skånes Universitetssjukhus", "Lund, Sverige", "februari 2014 – juli 2014", "Akutmottagningen.")
 
+#section[Klinisk kompetens]
+
+#item("Ekokardiografi", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: sedan»",
+  "Självständiga ekokardiografiska bedömningar inom ramen för tjänstgöring på ekolab. «fyll i: ev. volym per år, formell nivå eller EACVI-certifiering»")
+#item("Invasiv hemodynamik", "«fyll i: klinik», Lund", "Lund, Sverige", "«fyll i: period»",
+  "Fördjupning i invasiv hemodynamisk utredning. «fyll i: omfattning — t.ex. högerkateterisering, tryck-volymkurvor»")
+
+#section[Uppdrag och förbättringsarbete]
+
+#item("Biträdande sektionsansvarig läkare", "Hjärtakuten, Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: från» – pågående",
+  "Medicinskt ledningsuppdrag för klinikens egen hjärtsektion på akutmottagningen.")
+#item("Organisatoriskt förbättringsarbete", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: period»",
+  "Genomlysning av klinikens informationsflöde och dokumentation samt översyn av de digitala informationslösningarna. AI används praktiskt i arbetet.")
+
 #section[Anslag]
 
 #item("Projektanslag", "ALF, Region Stockholm", "Stockholm, Sverige", "2027 – 2029", "3 × 300 000 kr för projektet \"Net Effects of Myocardial Infarction on Life Expectancy: Development of an Individualized Prognostic Tool\". Dnr FoUI-1044130 (preliminärt beslut).")
@@ -239,6 +253,10 @@ writeLines(paste0(
 #item("Specialistexamen i kardiologi", "Svenska Cardiologföreningen", "", "2025", "Godkänt praktiskt och muntligt specialistprov i kardiologi.")
 
 #subsection[Kurser]
+#item("Högskolepedagogisk utbildning", "Karolinska Institutet", "Stockholm, Sverige", "pågående «fyll i: år»",
+  "Fem veckors högskolepedagogisk utbildning.")
+#item("Handledarutbildning för ST-läkare", "Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: år»",
+  "Klinisk handledarutbildning.")
 #item("Introductory Doctoral Supervision Course", "Karolinska Institutet", "Solna, Sverige", "3–6 oktober 2022", "Forskarhandledarutbildning, campus Solna.")
 #item("CALS", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2019", "Cardiac Surgery Advanced Life Support — hjärtstoppsomhändertagande av hjärtopererade patienter.")
 #item("ATLS", "Norra Älvsborgs Länssjukhus", "Trollhättan, Sverige", "november 2017", "Advanced Trauma Life Support — akut traumaomhändertagande.")
