@@ -217,17 +217,17 @@ writeLines(paste0(
 
 #section[Klinisk kompetens]
 
-#item("Ekokardiografi", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: sedan»",
-  "Självständiga ekokardiografiska bedömningar inom ramen för tjänstgöring på ekolab. «fyll i: ev. volym per år, formell nivå eller EACVI-certifiering»")
-#item("Invasiv hemodynamik", "«fyll i: klinik», Lund", "Lund, Sverige", "«fyll i: period»",
-  "Fördjupning i invasiv hemodynamisk utredning. «fyll i: omfattning — t.ex. högerkateterisering, tryck-volymkurvor»")
+#item("Ekokardiografi", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "november 2024 – pågående",
+  "Självständig granskare enligt klinikens interna ekokörkort. Tjänstgöring på ekolab.")
+#item("Invasiv hemodynamik", "Kardiologiska kliniken, Skånes Universitetssjukhus", "Lund, Sverige", "september – oktober 2025",
+  "Fördjupning i invasiv hemodynamisk utredning: högerkateterisering samt auskultation vid klaffintervention och GUCH-verksamhet.")
 
 #section[Uppdrag och förbättringsarbete]
 
-#item("Biträdande sektionsansvarig läkare", "Hjärtakuten, Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: från» – pågående",
+#item("Biträdande sektionsansvarig läkare", "Hjärtakuten, Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "september 2026 – pågående",
   "Medicinskt ledningsuppdrag för klinikens egen hjärtsektion på akutmottagningen.")
-#item("Organisatoriskt förbättringsarbete", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: period»",
-  "Genomlysning av klinikens informationsflöde och dokumentation samt översyn av de digitala informationslösningarna. AI används praktiskt i arbetet.")
+#item("Organisatoriskt förbättringsarbete", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "pågående",
+  "Genomlysning av klinikens informationsflöde och dokumentation samt översyn av de digitala informationslösningarna, på uppdrag av verksamhetschef och ledningsgrupp. AI används praktiskt i arbetet.")
 
 #section[Anslag]
 
@@ -253,9 +253,9 @@ writeLines(paste0(
 #item("Specialistexamen i kardiologi", "Svenska Cardiologföreningen", "", "2025", "Godkänt praktiskt och muntligt specialistprov i kardiologi.")
 
 #subsection[Kurser]
-#item("Högskolepedagogisk utbildning", "Karolinska Institutet", "Stockholm, Sverige", "pågående «fyll i: år»",
-  "Fem veckors högskolepedagogisk utbildning.")
-#item("Handledarutbildning för ST-läkare", "Danderyds Sjukhus", "Danderyd, Sverige", "«fyll i: år»",
+#item("Högskolepedagogisk utbildning", "Karolinska Institutet", "Stockholm, Sverige", "september – december 2026",
+  "Fem veckors högskolepedagogisk utbildning. Pågående.")
+#item("Handledarutbildning för ST-läkare", "Danderyds Sjukhus", "Danderyd, Sverige", "september 2026",
   "Klinisk handledarutbildning.")
 #item("Introductory Doctoral Supervision Course", "Karolinska Institutet", "Solna, Sverige", "3–6 oktober 2022", "Forskarhandledarutbildning, campus Solna.")
 #item("CALS", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2019", "Cardiac Surgery Advanced Life Support — hjärtstoppsomhändertagande av hjärtopererade patienter.")
