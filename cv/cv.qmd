@@ -193,7 +193,7 @@ writeLines(paste0(
 
 #item("Specialistkompetens i kardiologi", "Socialstyrelsen", "Sverige", "november 2025",
   "Bevis om specialistkompetens i kardiologi (board certified cardiologist).")
-#item("Legeautorisasjon", "Helsedirektoratet", "Norge", "juni 2019",
+#item("Legeautorisasjon", "Helsedirektoratet", "Norge", "22 maj 2019",
   "Läkarlegitimation, Norge.")
 #item("Medicine Doktor", "Lunds Universitet", "Lund, Sverige", "7 september 2018",
   "Medicinska fakulteten, institutionen för kliniska vetenskaper, avd. för kardiologi. Avhandling: Cardiac Resynchronization Therapy – Risk stratification and long-term outcome.")
@@ -210,7 +210,7 @@ writeLines(paste0(
 #item("ST-läkare i kardiologi", "Danderyds Sjukhus", "Danderyd, Sverige", "augusti 2020 – november 2025", "Hjärtkliniken.")
 #item("Legitimerad läkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "oktober 2018 – augusti 2020", "Medicinsk Enhet Thoraxkirurgi, Tema Hjärta-Kärl.")
 #item("Legitimerad läkare", "St Olavs Universitetssykehus", "Trondheim, Norge", "juni 2019 – 2020", "Vikarierande läkare, Klinikk for Thoraxkirurgi. Enstaka veckor.")
-#item("Legitimerad läkare", "Skånes Universitetssjukhus", "Lund, Sverige", "september 2017 – september 2018", "Sektion Thoraxkirurgi.")
+#item("Legitimerad läkare", "Skånes Universitetssjukhus", "Lund, Sverige", "september 2017 – september 2018", "Sektion Thoraxkirurgi. Avbrott mars – maj 2018 för forskning på heltid.")
 #item("Forskare", "Skånes Universitetssjukhus / Lunds Universitet", "Lund, Sverige", "juni 2017 – augusti 2017", "Doktorand, kardiologi.")
 #item("Allmäntjänstgöring", "Skånes Universitetssjukhus", "Malmö, Sverige", "juni 2015 – juni 2017", "Med forskning (Forskar-AT).")
 #item("Underläkare", "Karolinska Universitetssjukhuset", "Stockholm, Sverige", "september 2014 – juni 2015", "Thoraxkliniken.")
@@ -221,7 +221,7 @@ writeLines(paste0(
 #item("Ekokardiografi", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "november 2024 – pågående",
   "Självständig granskare enligt klinikens interna ekokörkort. Tjänstgöring på ekolab.")
 #item("Invasiv hemodynamik", "Kardiologiska kliniken, Skånes Universitetssjukhus", "Lund, Sverige", "september – oktober 2025",
-  "Fördjupning i invasiv hemodynamisk utredning: högerkateterisering samt auskultation vid klaffintervention och ACHD-verksamhet.")
+  "Fyra veckors fördjupning i invasiv hemodynamisk utredning med högerkateterisering. Därtill auskultation vid klaffintervention och ACHD-intervention samt på ACHD-mottagningen i Lund. Dessförinnan auskultation på ACHD-mottagningen vid Karolinska Universitetssjukhuset (april 2025).")
 
 #section[Uppdrag och förbättringsarbete]
 
