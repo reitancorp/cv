@@ -138,7 +138,7 @@ infer_congress <- function(journal, vall, year) {
   if (grepl("european heart journal", journal, ignore.case = TRUE))
     return(paste("ESC Congress", year))
   if (grepl("clinical lipidology", journal, ignore.case = TRUE))
-    return(paste("Journal of Clinical Lipidology", year, "(abstrakt)"))
+    return(paste("Journal of Clinical Lipidology", year))
   if (grepl("suppl", vall, ignore.case = TRUE)) return(paste("Kongress", year))
   ""
 }
