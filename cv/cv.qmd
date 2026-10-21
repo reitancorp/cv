@@ -251,7 +251,7 @@ writeLines(paste0(
 
 #subsection[Specialistexamina]
 #item("European Exam in Core Cardiology (EECC)", "European Society of Cardiology", "", "2025", "Godkänt europeiskt kunskapsprov i klinisk kardiologi.")
-#item("Specialistexamen i kardiologi", "Svenska Cardiologföreningen", "", "2025", "Godkänt praktiskt och muntligt specialistprov i kardiologi.")
+#item("Specialistdiplom i kardiologi", "Svenska Kardiologföreningen", "Stockholm, Sverige", "15 december 2025", "Diplom för godkänt deltagande i ESC European Exam in Core Cardiology och Svenska Kardiologföreningens praktiska prov.")
 
 #subsection[Kurser]
 #item("Högskolepedagogisk utbildning", "Karolinska Institutet", "Stockholm, Sverige", "september – december 2026",
