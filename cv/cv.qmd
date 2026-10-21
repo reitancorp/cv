@@ -220,7 +220,7 @@ writeLines(paste0(
 #item("Ekokardiografi", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "november 2024 – pågående",
   "Självständig granskare enligt klinikens interna ekokörkort. Tjänstgöring på ekolab.")
 #item("Invasiv hemodynamik", "Kardiologiska kliniken, Skånes Universitetssjukhus", "Lund, Sverige", "september – oktober 2025",
-  "Fördjupning i invasiv hemodynamisk utredning: högerkateterisering samt auskultation vid klaffintervention och GUCH-verksamhet.")
+  "Fördjupning i invasiv hemodynamisk utredning: högerkateterisering samt auskultation vid klaffintervention och ACHD-verksamhet.")
 
 #section[Uppdrag och förbättringsarbete]
 
