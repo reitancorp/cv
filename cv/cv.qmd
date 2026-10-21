@@ -110,7 +110,7 @@ author_fixes <- list(
     "R Kader, S Söderberg, CJ Östgren, C Reitan, T Jernberg")
 )
 for (pat in names(author_fixes)) {
-  hit <- grepl(pat, pubs$title, fixed = TRUE)
+  hit <- grepl(tolower(pat), tolower(pubs$title), fixed = TRUE)   # Scholar varies title casing
   if (any(hit)) pubs$authors[hit] <- author_fixes[[pat]]
 }
 
