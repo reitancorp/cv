@@ -234,6 +234,7 @@ writeLines(paste0(
 
 #item("Projektanslag", "ALF, Region Stockholm", "Stockholm, Sverige", "2027 – 2029", "3 × 300 000 kr för projektet \"Net Effects of Myocardial Infarction on Life Expectancy: Development of an Individualized Prognostic Tool\". Dnr FoUI-1044130 (preliminärt beslut).")
 #item("Projektanslag", "Hjärt-Lungfonden", "Stockholm, Sverige", "2026 – 2027", "2 × 300 000 kr för projektet \"Net effects of myocardial infarction on long-term prognosis\". Ansökan nr 20250663.")
+#item("Forskningsfinansiering, industrisamarbete", "Merck", "", "2026", "650 000 kr.")
 #item("Internt forskningsanslag", "Hjärtkliniken, Danderyds Sjukhus", "Danderyd, Sverige", "2021", "500 000 kr.")
 #item("Forskningsanslag", "Region Skåne", "Lund, Sverige", "2018", "Södra sjukvårdsregionens doktorandsanslag, 180 000 kr. Dnr REGSKANE-724061.")
 
@@ -254,8 +255,8 @@ writeLines(paste0(
 #item("Specialistdiplom i kardiologi", "Svenska Kardiologföreningen", "Stockholm, Sverige", "15 december 2025", "Diplom för godkänt deltagande i ESC European Exam in Core Cardiology och Svenska Kardiologföreningens praktiska prov.")
 
 #subsection[Kurser]
-#item("Högskolepedagogisk utbildning", "Karolinska Institutet", "Stockholm, Sverige", "september – december 2026",
-  "Fem veckors högskolepedagogisk utbildning. Pågående.")
+#item("Docenturförberedande högskolepedagogisk utbildning", "Karolinska Institutet", "Stockholm, Sverige", "september – december 2026",
+  "Fem veckors högskolepedagogisk utbildning, docenturförberedande. Pågående.")
 #item("Handledarutbildning för ST-läkare", "Danderyds Sjukhus", "Danderyd, Sverige", "september 2026",
   "Klinisk handledarutbildning.")
 #item("Introductory Doctoral Supervision Course", "Karolinska Institutet", "Solna, Sverige", "3–6 oktober 2022", "Forskarhandledarutbildning, campus Solna.")
@@ -272,6 +273,7 @@ writeLines(paste0(
 
 #subsection[Färdigheter]
 #runin("Programmering.", " Reproducerbar dataanalys i R (tidyverse) och Quarto, versionshantering med Git samt typsättning i LaTeX och Typst.")
+#runin("Databaser.", " Administrerar epidemiologiska forskningsdatabaser (TOTAL-AMI).")
 #runin("Statistik.", " Praktisk erfarenhet av epidemiologisk statistik — relativ överlevnad, propensity score-baserade metoder, ML-metoder och tidy data.")
 #runin("Körkort.", " Klass B.")
 
