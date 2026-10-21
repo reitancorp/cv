@@ -121,7 +121,8 @@ for (pat in names(author_fixes)) {
 ## reprints ("(vol …)") are dropped; the published letter-reply stays an article.
 is_erratum  <- grepl("\\(vol [0-9]+", pubs$title)
 is_letter   <- grepl("^Response by Reitan et al to Letter", pubs$title)
-is_dup      <- grepl("^Abbreviated DAPT after PCI with drug coated balloons", pubs$title, ignore.case = TRUE)
+is_dup      <- grepl("^Abbreviated DAPT after PCI with drug coated balloons", pubs$title, ignore.case = TRUE) |
+               grepl("^Sex specific outcomes with addition of defibrillation", pubs$title)   # Scholar duplicate of the Heart 2017 "Sex-specific" record
 is_supp     <- grepl("suppl", venue_all, ignore.case = TRUE)
 is_known    <- grepl("Incremental hazard associated with the degree of advanced", pubs$title)
 is_abstract <- (is_supp | is_known) & !is_erratum & !is_letter
