@@ -243,6 +243,9 @@ writeLines(paste0(
 
 #section[Övrigt]
 
+#subsection[Utnämningar]
+#item("Fellow of the European Society of Cardiology (FESC)", "European Society of Cardiology", "", "10 december 2026", "Utnämnd till Fellow av ESC.")
+
 #subsection[Handledarskap]
 #item("Doktorandhandledning", "Karolinska Institutet / Danderyds Sjukhus", "Stockholm, Sverige", "2020 – pågående",
   "Bihandledare för Eleonora Hamiltons doktorandprojekt \"Post myocardial infarction heart failure — baseline characteristics, prognosis and treatment effects\".")
